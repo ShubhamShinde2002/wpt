@@ -1,0 +1,109 @@
+import { useState,useEffect } from "react";
+import axios from "axios";
+import { useNavigate } from 'react-router-dom';
+
+
+const PlayerList=()=>{
+    const navigate=useNavigate();
+
+const [list,setList]=useState([]);
+const [playerList,setPlayerList]=useState([]);
+
+const fetchData=async ()=>{
+    try{
+const res=await axios.get("http://localhost:8088/get");
+setList(res.data.data);
+    }
+    catch(error){
+        console.log(error);
+    }
+}
+const deleteByName=async (name)=>{
+     try{
+    await axios.delete(`http://localhost:8088/delete/${name}`);
+     fetchData();
+      }
+    catch(error){
+        console.log(error);
+    }
+
+}
+const showByName=async (name)=>{
+     try{
+    const res=await axios.get(`http://localhost:8088/getByName/${name}`);
+     setPlayerList(res.data.data);
+      }
+    catch(error){
+        console.log(error);
+    }
+
+}
+useEffect(()=>{
+fetchData()
+}, []);
+return(
+<div>
+<div>
+    <button onClick={() => navigate("/add")}>  Add Employee </button>
+
+</div>
+
+<table className="table table-light table-stripped">
+<thead>
+    <tr>
+        <th>name</th>
+        <th>matches</th>
+        <th>runs </th>
+        <th>fiftys</th>
+        <th>hundreds</th>
+        <th>team</th>
+        <th>Delete</th>
+        <th>Update</th>
+        <th>showByName</th>
+    </tr>
+</thead>
+<tbody>
+    {list.map((e)=>(
+        <tr key={e.id}>
+        <td>{e.name}</td>
+        <td>{e.matches}</td>
+        <td>{e.runs}</td>
+        <td>{e.fiftys}</td>
+        <td>{e.hundreds}</td>
+        <td>{e.team}</td>
+       
+        <td><button className="btn btn-danger" onClick={()=>deleteByName(e.name)}>
+            Delete
+            </button></td>
+           <td><button className="btn btn-warning" onClick={() => navigate("/updateByName", { state: { name: e.name, matches: e.matches, runs: e.runs, fiftys: e.fiftys, hundreds: e.hundreds, team: e.team } })}>
+            Update
+            </button></td>
+            <td><button className="btn btn-success"  onClick={()=>showByName(e.name)}>
+            showByName
+            </button></td>
+        </tr>
+    ))}
+</tbody>
+
+</table>
+
+<div>
+    <label>Search Result:</label><br/>
+     {playerList.map((e)=>(
+        <div>
+        <label> Player Name:{e.name}</label><br/>
+    <label>Player matches: {e.matches}</label><br/>
+    <label>Player runs: {e.runs}</label><br/>
+    <label>Player fiftys: {e.fiftys}</label><br/>
+    <label>Player hundreds: {e.hundreds}</label><br/>
+    <label>Player team: {e.team}</label><br/>
+    <button onClick={()=>setPlayerList([])}>Clear</button>
+        </div>
+       ))}
+</div>
+     
+</div>
+);
+
+}
+export default PlayerList;

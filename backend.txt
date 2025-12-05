@@ -1,0 +1,74 @@
+const express = require("express")
+const cors = require("cors")
+const mysql2 = require("mysql2")
+const app = express()
+app.use(cors())
+app.use(express.json())
+app.listen(8088)
+app.get("/", (req, res) => {
+    console.log("get request accept")
+})
+const db = mysql2.createConnection(
+    {
+        host: "localhost",
+        user: "root",
+        password: "shubham12",
+        database: "playerstastics"
+    })
+
+app.post("/add", (req, res) => {
+    const { name, matches, runs, fiftys, hundreds, team } = req.body
+    db.query("insert into player(name,matches,runs,fiftys,hundreds,team) values(?,?,?,?,?,?)", [name, matches, runs, fiftys, hundreds, team], (err, result) => {
+        if (err) {
+            return res.status(500).json({ error: err });
+        }
+        else {
+            return res.json({ message: "data inserted successfully" });
+        }
+    })
+})
+
+app.get("/get", (req, res) => {
+    db.query("select * from player", (err, result) => {
+        if (err) {
+            return res.status(404).json({ error: err });
+        }
+        else {
+            return res.json({ message: "data inserted successfully", data: result });
+        }
+    })
+})
+app.delete("/delete/:name", (req, res) => {
+    db.query("delete from player where name=?", [req.params.name], (err, result) => {
+        if (err) {
+            return res.status(500).json({ error: err });
+        }
+        else {
+            return res.json({ message: "data deleted" });
+        }
+    })
+})
+
+app.put("/updateByName/:name", (req, res) => {
+    const { name, matches, runs, fiftys, hundreds, team } = req.body;
+    db.query("update player set name=?,matches=?,runs=?,fiftys=?,hundreds=?,team=? where name=?",
+        [name, matches, runs, fiftys, hundreds, team, req.params.name], (err, result) => {
+            if (err) {
+                return res.status(500).json({ error: err });
+            }
+            else {
+                return res.json({ message: "Updated successfully!" });
+            }
+        }
+    )
+})
+app.get("/getByName/:name", (req, res) => {
+    db.query("select * from player where name=?", [req.params.name], (err, result) => {
+        if (err) {
+            return res.status(404).json({ error: err });
+        }
+        else {
+            return res.json({ message: "data fetched successfully", data: result });
+        }
+    })
+})
